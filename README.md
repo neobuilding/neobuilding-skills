@@ -1,2 +1,72 @@
-# skills
-AI agent skills
+# neobuilding-skills
+
+Reusable AI agent skills by neobuilding. Installable with [`npx skills`](https://github.com/vercel-labs/skills) and loadable as a CodeBuddy plugin.
+
+[简体中文](README.zh-CN.md)
+
+## Skills
+
+| Skill | Description |
+| --- | --- |
+| `test-case-craft` | Requirement-driven test case design, layer selection, assertion audits, and mutation checks. |
+
+## Install
+
+Requires Node.js 22.20 or later. Run from your project directory.
+
+```bash
+# Install every skill in this repository
+npx skills add neobuilding/neobuilding-skills
+
+# Install one skill
+npx skills add neobuilding/neobuilding-skills --skill test-case-craft
+
+# Preview without installing (read-only)
+npx skills add neobuilding/neobuilding-skills --list
+```
+
+Project installs land in `.agents/skills/<name>` and are recorded in `skills-lock.json`. Commit the lockfile so the same skills can be restored with `npx skills install`.
+
+The routing table in `SKILL.md` names companion skills (`tdd`, `webapp-testing`, `codebase-design`) that are not bundled here. If they are not installed in your environment, treat those handoffs as guidance rather than executable steps.
+
+## CodeBuddy plugin
+
+```bash
+codebuddy plugin validate <path-to-this-repo>
+codebuddy --plugin-dir <path-to-this-repo>
+```
+
+The plugin is named `neobuilding-skills`; its skills are namespaced as `/neobuilding-skills:test-case-craft`. A marketplace manifest is also provided (`neobuilding-marketplace`):
+
+```text
+/plugin marketplace add neobuilding/neobuilding-skills
+/plugin install neobuilding-skills@neobuilding-marketplace
+```
+
+See [docs/publishing.md](docs/publishing.md) for details and caveats.
+
+## Repository layout
+
+```text
+.
+├── skills/
+│   └── <skill-name>/
+│       ├── SKILL.md
+│       └── ...              # optional scripts/, references/, assets/
+├── .codebuddy-plugin/
+│   ├── marketplace.json
+│   └── plugin.json
+├── LICENSE
+└── docs/
+    └── publishing.md
+```
+
+To add a skill, create `skills/<skill-name>/SKILL.md` with YAML frontmatter (`name` must equal the directory name, plus a `description`). Existing install commands do not change.
+
+## Publishing
+
+See [docs/publishing.md](docs/publishing.md) for skills.sh, CodeBuddy, and WorkBuddy publishing steps.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,20 @@
+{
+  "name": "neobuilding-marketplace",
+  "description": "CodeBuddy plugin marketplace for neobuilding skills",
+  "owner": {
+    "name": "neobuilding"
+  },
+  "plugins": [
+    {
+      "name": "neobuilding-skills",
+      "source": {
+        "source": "github",
+        "repo": "neobuilding/neobuilding-skills"
+      },
+      "description": "Reusable AI agent skills by neobuilding",
+      "version": "0.1.0",
+      "license": "MIT",
+      "strict": true
+    }
+  ]
+}

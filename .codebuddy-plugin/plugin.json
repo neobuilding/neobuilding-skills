@@ -1,0 +1,11 @@
+{
+  "name": "neobuilding-skills",
+  "version": "0.1.0",
+  "description": "Reusable AI agent skills by neobuilding",
+  "author": {
+    "name": "neobuilding"
+  },
+  "homepage": "https://github.com/neobuilding/neobuilding-skills",
+  "repository": "https://github.com/neobuilding/neobuilding-skills",
+  "license": "MIT"
+}
