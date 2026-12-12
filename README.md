@@ -2,6 +2,8 @@
 
 Reusable AI agent skills by neobuilding. Installable with [`npx skills`](https://github.com/vercel-labs/skills) and loadable as a CodeBuddy plugin.
 
+[![skills.sh](https://www.skills.sh/b/neobuilding/neobuilding-skills)](https://www.skills.sh/neobuilding/neobuilding-skills)
+
 [简体中文](README.zh-CN.md)
 
 ## Skills
