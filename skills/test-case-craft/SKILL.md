@@ -4,7 +4,7 @@ description: 'Test case authoring and review: use this for requirement-driven ca
 license: MIT
 ---
 
-# Test craft
+# Test case craft
 
 Follow these rules for the whole run; they are standing instructions, not a one-off checklist.
 

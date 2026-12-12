@@ -8,13 +8,17 @@ skills.sh 基于 GitHub 收录，没有单独的提交表单。
 
 1. 把技能文件推送到公开仓库的 `main` 分支。
 2. 先只读验证发现结果：
+
    ```bash
    npx skills add neobuilding/neobuilding-skills --list
    ```
+
 3. 安装一次以触发收录：
+
    ```bash
    npx skills add neobuilding/neobuilding-skills --skill test-case-craft
    ```
+
    社区资料称首次安装会触发仓库被目录收录，但 CLI 官方文档并未承诺该机制；发布后请实际检查收录结果。
 4. 使用方项目应提交 `skills-lock.json`，以便用 `npx skills update` 拉取更新。
 
@@ -25,16 +29,20 @@ skills.sh 基于 GitHub 收录，没有单独的提交表单。
 仓库已包含 `.codebuddy-plugin/plugin.json`，技能从默认的 `skills/` 目录发现。
 
 1. 本地校验与加载：
+
    ```bash
    codebuddy plugin validate <本仓库路径>
    codebuddy --plugin-dir <本仓库路径>
    ```
+
 2. 用 `/neobuilding-skills:test-case-craft` 测试带命名空间的技能。
 3. 本仓库已包含 `.codebuddy-plugin/marketplace.json`，插件条目使用文档支持的 GitHub source 形式（`{"source":"github","repo":"neobuilding/neobuilding-skills"}`），而不是相对路径——因为插件带有本地 `skills/` 文件。添加市场并安装：
+
    ```text
    /plugin marketplace add neobuilding/neobuilding-skills
    /plugin install neobuilding-skills@neobuilding-marketplace
    ```
+
    条目设置 `strict: true`，因此插件目录必须含 `plugin.json`（已具备）。注意：官方文档分别把 `plugin.json` 与 `marketplace.json` 放在 `.codebuddy-plugin/`，但未明确说明两者同仓同目录共存；若本地校验异常，可把市场拆到独立仓库，并用 GitHub source 指回本仓库。
 
 ## 3. WorkBuddy

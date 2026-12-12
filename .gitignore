@@ -161,3 +161,6 @@ vite.config.ts.timestamp-*
 
 # Local plugin cache
 .plugins-cache.json
+
+# Local
+*.local

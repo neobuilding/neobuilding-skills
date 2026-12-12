@@ -2,6 +2,8 @@
 
 neobuilding 维护的可复用 AI agent 技能集合，可通过 [`npx skills`](https://github.com/vercel-labs/skills) 安装，也可作为 CodeBuddy 插件加载。
 
+[![skills.sh](https://www.skills.sh/b/neobuilding/neobuilding-skills)](https://www.skills.sh/neobuilding/neobuilding-skills)
+
 [English](README.md)
 
 ## 技能列表
