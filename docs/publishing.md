@@ -52,8 +52,15 @@ The repository already carries `.codebuddy-plugin/plugin.json`; skills are disco
 - **Third-party directories**: some community catalogs accept a repository link by email (for example `submit@workbuddyskill.com`, run by an independent site, not the official marketplace). Verify the current address before submitting.
 - **Enterprise distribution**: administrators can upload skills in **Console > AI resource management > Skill management**; enterprise-uploaded skills require a security scan and policy configuration before they take effect.
 
+## 4. Evaluation cases
+
+Skill acceptance cases live at `evals/<skill-name>/evals.json`, outside `skills/<name>/`. Keep maintainer-only eval data, rubrics and fixtures outside skill directories: `npx skills add` (vercel-labs/skills v1.9.0) recursively copies every file inside a discovered skill directory, and its only exclusions are `metadata.json`, `.git`, `__pycache__` and `__pypackages__`. The `--skill` flag selects which skills to install, not which files inside them.
+
+`skill-creator` defaults to `<skill>/evals/evals.json`. When it is used on this repository, pass a concrete suite path explicitly, for example `evals/test-case-craft/evals.json`. Runs use the standard two arms: `with_skill/` and `without_skill/` receive the same prompts and files, are graded with the same expectations, and are compared in `benchmark.json`. Results live in `evals/<skill-name>-workspace/iteration-N/`; fixtures live in `evals/<skill-name>/files/`. Generated run artifacts under `iteration-N/` and raw mutation outputs are gitignored; the current kept record is `evals/<skill-name>-workspace/summary.md`. These are maintainer artifacts, not a bundled test runner.
+
 ## Before any release
 
 - Keep the `name` in each `SKILL.md` identical to its directory name.
 - Confirm `npx skills add neobuilding/neobuilding-skills --list` shows every intended skill.
+- Keep eval cases and fixtures outside `skills/<name>/`; see section 4.
 - Commit `skills-lock.json` from a test project after a real install.

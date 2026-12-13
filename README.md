@@ -55,6 +55,12 @@ See [docs/publishing.md](docs/publishing.md) for details and caveats.
 │   └── <skill-name>/
 │       ├── SKILL.md
 │       └── ...              # optional scripts/, references/, assets/
+├── evals/
+│   ├── <skill-name>/
+│   │   ├── evals.json       # maintainer-only acceptance cases; not installed
+│   │   └── files/           # executable fixtures and mutation candidates
+│   └── <skill-name>-workspace/
+│       └── iteration-N/     # with_skill / without_skill runs and grades
 ├── .codebuddy-plugin/
 │   ├── marketplace.json
 │   └── plugin.json
@@ -64,6 +70,12 @@ See [docs/publishing.md](docs/publishing.md) for details and caveats.
 ```
 
 To add a skill, create `skills/<skill-name>/SKILL.md` with YAML frontmatter (`name` must equal the directory name, plus a `description`). Existing install commands do not change.
+
+## Evaluation cases
+
+Each skill's acceptance cases live in `evals/<skill-name>/evals.json`, outside `skills/`. They are kept there on purpose: `npx skills add` recursively copies everything inside an installed skill directory, so maintainer-only eval data placed there would be shipped to every user. For the install-time reason, run layout and kept records, see [docs/publishing.md](docs/publishing.md). For example, [evals/test-case-craft/evals.json](evals/test-case-craft/evals.json) is one concrete suite.
+
+When using `skill-creator` on this repository, point it at a concrete suite path (for example `evals/test-case-craft/evals.json`). Its default lookup path is `<skill>/evals/evals.json`, which this repository deliberately does not use.
 
 ## Publishing
 

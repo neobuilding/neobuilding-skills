@@ -1,0 +1,7 @@
+{
+  "name": "test-case-craft-fixture",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

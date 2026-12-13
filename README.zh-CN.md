@@ -55,6 +55,12 @@ codebuddy --plugin-dir <本仓库路径>
 │   └── <skill-name>/
 │       ├── SKILL.md
 │       └── ...              # 可选 scripts/、references/、assets/
+├── evals/
+│   ├── <skill-name>/
+│   │   ├── evals.json       # 仅供维护者使用的验收用例，不随安装分发
+│   │   └── files/           # 可执行 fixture 与 mutation 候选
+│   └── <skill-name>-workspace/
+│       └── iteration-N/     # with_skill / without_skill 两轨运行与评分
 ├── .codebuddy-plugin/
 │   ├── marketplace.json
 │   └── plugin.json
@@ -64,6 +70,12 @@ codebuddy --plugin-dir <本仓库路径>
 ```
 
 新增技能只需创建 `skills/<skill-name>/SKILL.md`，frontmatter 至少包含 `name`（必须与目录名一致）和 `description`；已有安装命令无需改动。
+
+## 验收用例
+
+每个技能的验收用例位于 `evals/<skill-name>/evals.json`，在 `skills/` 之外。这样安排是因为 `npx skills add` 会递归复制被安装技能目录中的全部内容，若把维护用用例放进技能目录，就会随安装一并分发给用户。安装原因、运行目录与保留记录见 [docs/publishing.zh-CN.md](docs/publishing.zh-CN.md)。例如 [evals/test-case-craft/evals.json](evals/test-case-craft/evals.json) 是一套具体用例。
+
+用 `skill-creator` 处理本仓库时，请显式传入具体的用例路径（例如 `evals/test-case-craft/evals.json`）。该工具默认查找 `<skill>/evals/evals.json`，而本仓库有意不采用该位置。
 
 ## 发布
 
