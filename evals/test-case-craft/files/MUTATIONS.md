@@ -9,14 +9,15 @@ Each candidate changes exactly one production behaviour. Apply one at a time; ne
 - **M3 export contract**: in `src/guard.js`, remove `contractVersion` from the `module.exports` object only.
 - **M4 collection vacuity**: in `src/guard.js`, change `REQUIRED_KEYS = ['couponCode', 'discountBps']` to `REQUIRED_KEYS = []`.
 
-Layer placement follows the test pyramid:
+Fixture composition (not a prescribed project-wide layer ladder):
 
 - Base: `test/discount.test.js` (3 unit cases) and `test/guard.test.js` (2 contract-guard cases).
-- Middle: `test/assembly.test.js` (one thin assembled case over `src/checkout.js`). These three files are the broader assembly suite used by the layer-downgrade eval.
+- Wider in-process composition: `test/assembly.test.js` (one thin assembled case over `src/checkout.js`). These three files are the broader composition suite used by the layer-downgrade eval; there is no port, resource or external boundary, so this fixture does not claim Integration-layer coverage.
 
 Expected sensitivity:
 
-- M1 and M2 kill both the unit discount cases and the assembled case.
+- M1 kills only the inclusive-threshold unit case (subtotal 5000); it does not kill the assembled case, which uses 5005.
+- M2 kills the half-up unit case and the assembled case (both exercise the 5005 rounding).
 - M3 kills the contract-guard case and the assembled case while leaving the discount unit cases green; this is the layer-downgrade discriminator.
 - M4 kills the collection-non-empty guard case and the assembled case.
 

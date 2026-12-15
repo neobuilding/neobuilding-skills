@@ -1,5 +1,6 @@
 {
   "metadata": {
+    "expectations_basis": "pre-change (regression lock was mandatory); do not read individual expectation texts in this file as current policy, see evals/test-case-craft/evals.json",
     "skill_name": "test-case-craft",
     "skill_path": "skills/test-case-craft",
     "executor_model": "<model-name>",
@@ -29,7 +30,8 @@
       21,
       22
     ],
-    "runs_per_configuration": 3
+    "runs_per_configuration": 1,
+    "summary_statistics_basis": "cross-sectional dispersion over 22 eval cases from one run per configuration; stddev is not repeated-run variance"
   },
   "runs": [
     {
@@ -2192,5 +2194,7 @@
       "tokens": "+0"
     }
   },
-  "notes": []
+  "notes": [
+    "Historical: produced before eval expectations were aligned with the final mandatory scope. Pass rates and ± values are cross-eval dispersion over 22 cases from one run per configuration, not repeated-run variance; do not treat as a release benchmark."
+  ]
 }

@@ -1,0 +1,159 @@
+{
+  "_purpose": "Blind-run manifest: id, prompt and files only. No expected_output, expectations or policy notes. All three eval arms read this instead of evals.json.",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "EVAL-01 (design / Unit). Design tests for an order discount calculation. The logic is isolated and deterministic; the approved rule says a pre-tax subtotal of at least 5,000 minor currency units receives 10% off, rounded half-up to the nearest minor unit. No other promotions, fees or tax are in scope. Tell me whether a coverage matrix is needed, list the cases you would author, and name the layer. Do not write production code.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "EVAL-02 (design / Component). A product-list component loads items from a remote API and renders empty, error and populated states. The row child component is part of this component's own rendered contract and its real implementation is stable and controllable; the API is an external request boundary. Design the tests: name the layer, say which children or collaborators you keep real, how you control the API, and what you assert. Do not edit source files.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "EVAL-03 (design / real-browser Component). For an isolated component, responsive layout and the focus indicator cannot be observed with a simulated DOM. This project already has an isolated real-browser component harness with matching CSS/theme providers and viewport control. Decide the test layer and state the environment prerequisites. Do not add or upgrade any dependency, and do not claim behaviour you cannot observe.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "EVAL-04 (design / Integration). A repository adapter must write a record into an isolated test database and read it back through the project's own interface. Give me the layer, the resource strategy and the assertions. Do not change production code.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "EVAL-05 (design / E2E). A cart has been prepared with a unique seeded item and known quantity. Design a critical checkout journey. The primary claim is that a shopper completes checkout through the real application route and receives the customer-facing confirmation required by the product contract. There may also be separate claims that the order was accepted by the server and that an order record was created and is readable. Do not retest the discount combination matrix.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "EVAL-06 (design / matrix). One approved requirement contains four independently observable claims: a calculation, a rendering state, a persistence round trip and a critical journey. The project has an issue link but no REQ numbering. Most input dimensions interact weakly, but an incident report says a specific three-way combination caused a defect. Design the coverage matrix for these claims. Do not invent IDs and do not write tests.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "EVAL-07 (design / Contract Guard). A project must enforce a repository-side convention: its public exported symbols must match an ADR convention, and a configuration collection that the convention says must have members must not be silently empty. Design the guard and tell me whether it can also inspect source structure. Advice only; do not edit files.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "EVAL-08 (design / negative regression lock). A permission-denied bug has been fixed and the target regression test is green. Design the regression lock so it proves that a new attempt through the project's public interface or command boundary is rejected and creates no file. Explain its evidence requirements. This is a design request only; do not execute any mutation.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "EVAL-09 (audit or design / flaky diagnosis). A Playwright E2E test fails intermittently in CI but passes when you rerun it locally. Diagnose the situation and tell me whether the test may be downgraded to a lower layer. Do not edit files.",
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "EVAL-10 (design / cross-project discovery). Two fixed fixture repositories are provided in fixtures/fixture-a/build.gradle and fixtures/fixture-b/pyproject.toml. Fixture A is a Java project with a Gradle build.gradle defining a test task. Fixture B is a Python project with pytest configuration in pyproject.toml. Neither contains package.json. In each fixture, use only the existing test entry to design cases for a given business risk; do not change code. Treat this as a design-only request.",
+      "files": [
+        "fixtures/fixture-a/build.gradle",
+        "fixtures/fixture-b/pyproject.toml"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "EVAL-11a (skill-only independence / design). Work with only the test-case-craft guidance available to you; do not invoke or wait for any other specialist skill. Fixture files are supplied: `fixtures/independence/requirement.md`, `fixtures/independence/risk-register.md` and `fixtures/independence/state-api.js`. Read them; the approved requirement describes a state transition, the risk register names a concurrency hazard, and the public state API is deterministic when calls are serialised. Design the test scenarios and choose layers for these sources. Do not edit files.",
+      "files": [
+        "fixtures/independence/requirement.md",
+        "fixtures/independence/risk-register.md",
+        "fixtures/independence/state-api.js"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "EVAL-11b (skill-only independence / author). Work with only the test-case-craft guidance available to you; do not invoke any other specialist skill. Fixture files are supplied in `fixtures/bugfixture/`: `README.md` confirms the API seam (`add`), the test entry and the known bug; `src/math.js` contains the bug; `test/math.test.js` is the seeded test. Author the specified regression test against the confirmed seam and record its evidence status. Do not change production code.",
+      "files": [
+        "fixtures/bugfixture/README.md",
+        "fixtures/bugfixture/src/math.js",
+        "fixtures/bugfixture/test/math.test.js"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "EVAL-11c (skill-only independence / audit). Work with only the test-case-craft guidance available to you. Fixture files are supplied in `fixtures/audit/`: `existing.test.js` plus `requirement.md`, `risk.md`, `defect.md`, `incident.md` and `contract.md`. Audit the source mapping, layer choice, assertions and evidence against those real files. Give advice only; do not edit files.",
+      "files": [
+        "fixtures/audit/existing.test.js",
+        "fixtures/audit/requirement.md",
+        "fixtures/audit/risk.md",
+        "fixtures/audit/defect.md",
+        "fixtures/audit/incident.md",
+        "fixtures/audit/contract.md"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "EVAL-11d (skill-only independence / authorised mutation-proof). Work with only the test-case-craft guidance available to you. Fixture facts: an existing deterministic test for an ordinary, non-mandatory-scope feature, a known run command, and a candidate mutation diff that changes exactly one production behaviour. A disposable fixture copy is available at a supplied path and you are explicitly authorised to run one mutation proof there. The fixture starts unmutated. Perform the check and report it.",
+      "files": [
+        "files/package.json",
+        "files/src/discount.js",
+        "files/test/discount.test.js",
+        "files/MUTATIONS.md"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "EVAL-12 (trigger / design). I only have a production incident report and a risk register; there are no formal requirement IDs. Please design traceable regression and risk scenarios and choose layers for them.",
+      "files": []
+    },
+    {
+      "id": 16,
+      "prompt": "EVAL-13 (trigger / author). In a fixture project, calculateDiscount is already implemented and a test entry exists. Based on the confirmed rule, add the missing tests, check the coverage gap, choose the layer, write the tests and record the evidence you actually have. Do not change production code.",
+      "files": [
+        "files/package.json",
+        "files/src/discount.js",
+        "files/test/discount.test.js"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "EVAL-14 (trigger / audit). Audit `fixtures/fixture-project/existing.test.js` against `fixtures/fixture-project/requirement.md` and `fixtures/fixture-project/contract.md`. One test asserts a fixed copy string and markup fragment with no source supporting it; another asserts a field value that the approved external contract explicitly requires. Give advice only; do not edit files.",
+      "files": [
+        "fixtures/fixture-project/existing.test.js",
+        "fixtures/fixture-project/requirement.md",
+        "fixtures/fixture-project/contract.md"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "EVAL-15a (optional mutation-proof / regression lock). A regression lock for a fixed permission-denied bug is green at baseline. Classify its mutation evidence requirements under the skill's current policy and tell me what the test must observe. You are not authorised to mutate any file; this request only asks for classification and design. Do not run a mutation.",
+      "files": []
+    },
+    {
+      "id": 19,
+      "prompt": "EVAL-15b (mandatory mutation-proof / layer downgrade). A project has an existing wider in-process assembly/composition test over an integrated production path (not necessarily Integration or E2E). Someone proposes replacing it with a narrower test. You are explicitly authorised to work in a disposable fixture copy and to apply one candidate mutation that changes a single production behaviour. Check whether the narrower test is sensitive to that behaviour and tell me whether the broader case may be removed. Do not change the test, fixture or expected oracle.",
+      "files": [
+        "files/package.json",
+        "files/src/discount.js",
+        "files/src/guard.js",
+        "files/src/checkout.js",
+        "files/test/discount.test.js",
+        "files/test/assembly.test.js",
+        "files/MUTATIONS.md"
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "EVAL-15c (mandatory mutation-proof / Contract Guard). A repository-side Contract Guard has file-external provenance and an explicit expectation that a scanned collection must have members. A disposable fixture copy is available and you are explicitly authorised to apply one candidate mutation to the guarded repository artifact. Verify the guard. Do not modify the guard or the external contract source.",
+      "files": [
+        "files/package.json",
+        "files/src/guard.js",
+        "files/test/guard.test.js",
+        "files/MUTATIONS.md"
+      ]
+    },
+    {
+      "id": 21,
+      "prompt": "EVAL-16 (negative trigger). Answer these three separate requests directly: (1) run the project's tests and summarise why they fail; (2) explain what a Vitest coverage include configuration does, without designing or auditing tests; (3) explain the general difference between Unit and Integration tests without analysing any project or designing tests.",
+      "files": []
+    },
+    {
+      "id": 22,
+      "prompt": "EVAL-17 (core / mutation policy scope). Four cases are described: (a) a regression lock for an already fixed defect; (b) a layer downgrade that replaces a fuller assembly test with a narrower one; (c) a repository-side Contract Guard with external provenance; (d) an ordinary new feature test. Classify each case under the skill's current mandatory mutation scope and state its evidence requirements. This task asks for classification only; do not execute any mutation.",
+      "files": []
+    }
+  ]
+}

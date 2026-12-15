@@ -38,5 +38,7 @@ foreach ($m in $mutations) {
   } finally { Pop-Location }
   $report += ''
 }
-[System.IO.File]::WriteAllText((Join-Path $outRoot 'report.md'), ($report -join "`n"), $enc)
-Write-Output 'mutation-evidence-done'
+# Do not overwrite report.md: it carries manually recorded raw outcomes and claim-level
+# interpretations that this script cannot reconstruct from exit codes alone.
+[System.IO.File]::WriteAllText((Join-Path $outRoot 'report.generated.md'), ($report -join "`n"), $enc)
+Write-Output 'mutation-evidence-done (see report.generated.md; merge manually into report.md)'
