@@ -17,7 +17,7 @@ Build fixtures from independent facts: known-good literals, worked examples or t
 Assume the approved rule for this example is: orders with a pre-tax subtotal of at least 5,000 minor currency units receive 10% off; the discount is rounded half-up to the nearest minor unit; there are no other promotions, fees or tax calculations in scope.
 
 | Case | Subtotal (minor units) | Expected discount | Expected total |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | Below threshold | 4,999 | 0 | 4,999 |
 | At threshold | 5,000 | 500 | 4,500 |
 | One unit above threshold | 5,001 | 500 | 4,501 |

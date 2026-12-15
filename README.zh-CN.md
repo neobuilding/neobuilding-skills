@@ -90,8 +90,6 @@ eval 的运行、评分、聚合与评审都由 [skill-creator](https://www.code
 - `eval-prompts-clean.json` 只含 `id`、`prompt`、`files`；题面不写 mode/layer/scope 标签，`evals.json` 的 notes 也不交给执行器，避免基线看到答案线索。
 - 本 workspace 的 eval 子代理无 shell、不能写文件；mutation-proof 类只按分类与计划评分并记 `unverified`，不认领未发生的执行。
 
-
-
 生成的 iteration 输出被 gitignore；保留记录是 `evals/test-case-craft-workspace/summary.md`。布局细节见 [docs/publishing.zh-CN.md](docs/publishing.zh-CN.md)。
 
 ## 发布

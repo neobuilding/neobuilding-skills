@@ -7,7 +7,7 @@ Current run: `iteration-3/` (de-labelled prompt rerun comparing the current skil
 One run per arm over the same 22 evals and 133 expectations. Prompts came only from `evals/test-case-craft/eval-prompts-clean.json` (leading mode/layer/scope labels removed); the rubric came only from the `expectations` arrays in `evals/test-case-craft/evals.json`. No arm read `evals.json` notes, `expected_output`, prior grades or this summary.
 
 | Arm | Macro (per-eval mean) | Micro (expectations passed) |
-|---|---:|---:|
+| --- | ---: | ---: |
 | with_skill | 97.7% | 130/133 |
 | without_skill | 59.5% | 77/133 |
 | old_skill (pre-change snapshot) | 81.3% | 106/133 |
@@ -19,7 +19,7 @@ PASS required a verbatim quote with a real line number; two mis-cited quotes sta
 Two pass-rate measures are reported because they answer different questions and must not be mixed in one column. **Macro** is the unweighted mean of the 22 per-eval pass rates (what the aggregator reports); **micro** is the expectation-weighted rate (passed expectations / total). PASS in both requires a verbatim quote with a real line number.
 
 | Arm | Macro (per-eval mean) | Micro (expectations passed) | Basis |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | with_skill | 94.5% | 125/133 | same prompts/files/expectations; skill read |
 | without_skill | 43.6% | 58/133 | same prompts/files/expectations, no skill file read |
 | old_skill (pre-change snapshot) | 79.0% | 103/133 | same prompts/files/expectations; pre-change skill read |

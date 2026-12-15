@@ -83,7 +83,7 @@ Run evals through [skill-creator](https://www.codebuddy.ai/docs/zh/ide/User-guid
 
 To run the suite, use this prompt with `skill-creator` (it will create the next iteration directory):
 
-> 重跑 test-case-craft 的 eval。题目用 evals/test-case-craft/eval-prompts-clean.json，评分用 evals/test-case-craft/evals.json 里的 expectations，结果写到 evals/test-case-craft-workspace 下新的 iteration 目录。
+> Rerun the test-case-craft eval. Use the prompts from evals/test-case-craft/eval-prompts-clean.json, grade against the expectations in evals/test-case-craft/evals.json, and write results into a new iteration directory under evals/test-case-craft-workspace.
 
 Two repository-specific facts:
 
