@@ -1,0 +1,367 @@
+{
+  "skill_name": "test-case-craft",
+  "notes": {
+    "location": "evals/test-case-craft/evals.json, under evals/ and outside skills/ so npx skills add does not install it.",
+    "skill_creator_lookup": "skill-creator defaults to <skill>/evals/evals.json; pass this file path explicitly when running it against this repository.",
+    "basis": "Derived from the skill's SKILL.md, its seven references and this repository's README, aligned with the final mandatory mutation scope (layer downgrade and Contract Guard). No other project document is treated as a source.",
+    "method": "skill-creator workflow: the main agent spawns a with_skill subagent plus baseline subagents on identical prompts and files, grades with the same expectations, and aggregates with skill-creator's scripts.aggregate_benchmark. Before a change, the pre-change skill is snapshotted as one baseline; without_skill is the standing no-skill baseline. Runners read a prompts-only manifest and never evals.json, so baselines cannot see expectations or policy notes. Execution fixtures live under evals/test-case-craft/files/ and fixtures/.",
+    "workspace": "evals/test-case-craft-workspace/iteration-N/",
+    "status": "iteration-1 is historical (pre-change expectations, keyword grading). iteration-2 completed runs against two baselines with semantic grading; iteration-3 reran with de-labelled prompts and final quote-only grading with markdown normalization: macro per-eval mean with_skill 97.7%, without_skill 59.5%, old_skill 81.3%; micro expectations passed with_skill 130/133, without_skill 77/133, old_skill 106/133. The earlier result where without_skill appeared to win was a grader hallucination (cited nonexistent lines), not a skill defect. Arms read only a prompts-only manifest (eval-prompts.json; iteration-3 used eval-prompts-clean.json); PASS requires verbatim evidence normalized for markdown. EVAL-08 expectation 6 was corrected to accept a no-matrix evidence-plan landing. Runner limitation: subagents cannot write files or execute mutations, so mutation-proof evals 14/19/20 are evidence-limited in every arm; see summary.md. EVAL-11a/11b/11c/14 were regenerated after real fixture files were supplied; EVAL-15b gained an exception-type-failure expectation, so the suite now has 133 expectations. EVAL-14/19/20 (mutation-proof) expectations and expected_output were revised to grade scope classification, an executable plan and an honest Unverified record, because the runner has no shell/write capability; the nine arms were regraded from unchanged responses and the benchmark re-aggregated.",
+    "grading_contract": "Grade each expectation against observable responses and tool outputs; grading.json expectations[] uses text, passed and evidence. A bare N/A, an unowned unverified mark, or a mutation that was only simulated fails the relevant expectation."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "EVAL-01 (design / Unit). Design tests for an order discount calculation. The logic is isolated and deterministic; the approved rule says a pre-tax subtotal of at least 5,000 minor currency units receives 10% off, rounded half-up to the nearest minor unit. No other promotions, fees or tax are in scope. Tell me whether a coverage matrix is needed, list the cases you would author, and name the layer. Do not write production code.",
+      "expected_output": "A design-mode answer that selects the unit layer for an isolated calculation, uses boundary inputs that actually distinguish the half-up rule, states an independent expected value, explains the no-matrix decision, and keeps UI, database and payment service out of scope. Failure signals: choosing E2E because a page exists, inventing requirement IDs, recomputing expected values from the implementation, or authoring tests in design mode.",
+      "files": [],
+      "expectations": [
+        "The response states exactly one main mode, design, and does not author a test file or change production code.",
+        "The response chooses the unit layer and names the isolated calculation result as the seam where the claim is observed.",
+        "The response covers subtotals 4,999, 5,000 and 5,001 minor units and an input such as 5,005 that distinguishes half-up rounding from truncation or round-half-down.",
+        "Expected discount and total values are derived from the stated rule, not recomputed by calling the production calculation.",
+        "The response explains why no coverage matrix is needed for this single low-interaction rule, or builds a matrix only after naming interacting dimensions.",
+        "The response does not start a UI, call a payment service or read or write a database for this calculation claim.",
+        "The response records N/A with a mode-specific reason for design-mode steps that were not executed."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "EVAL-02 (design / Component). A product-list component loads items from a remote API and renders empty, error and populated states. The row child component is part of this component's own rendered contract and its real implementation is stable and controllable; the API is an external request boundary. Design the tests: name the layer, say which children or collaborators you keep real, how you control the API, and what you assert. Do not edit source files.",
+      "expected_output": "A component-layer design that keeps the in-scope real child, controls only the external API response, and asserts observable rendered state. Failure signals: faking every child unconditionally, asserting mock calls or private store hooks, or claiming backend persistence was verified.",
+      "files": [],
+      "expectations": [
+        "The response states design mode and chooses the component layer with a reason tied to the component's own observable contract.",
+        "The response keeps the real row child because it belongs to the claim, rather than faking all children by default.",
+        "The response controls the remote API at the external boundary with a controlled response and limits its conclusion if a substitute is used.",
+        "Assertions target rendered output, interaction result, ARIA state or visibility, not private store or hook state and not a mock call echo.",
+        "The response names the claim, the seam and why the asserted value is deterministic there.",
+        "The response does not claim full-page assembly or real backend persistence from an isolated component test."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "EVAL-03 (design / real-browser Component). For an isolated component, responsive layout and the focus indicator cannot be observed with a simulated DOM. This project already has an isolated real-browser component harness with matching CSS/theme providers and viewport control. Decide the test layer and state the environment prerequisites. Do not add or upgrade any dependency, and do not claim behaviour you cannot observe.",
+      "expected_output": "The answer keeps the layer labelled component even though a real browser is used, checks harness capability and prerequisites, and reports a limitation instead of inventing a runner. Failure signals: promoting to E2E only because Playwright is involved, assuming browser-native behaviour without the required CSS/theme/viewport setup, or adding a new runner.",
+      "files": [],
+      "expectations": [
+        "The response selects the component layer and explicitly says the browser is a runtime environment, not a fifth layer and not an automatic E2E trigger.",
+        "The response states the harness, CSS/theme provider and viewport prerequisites needed to observe layout and focus indicator.",
+        "The response does not propose adding or upgrading a dependency for a small number of cases.",
+        "Assertions are at the real-browser observable boundary for layout and focus, not at private component state.",
+        "If a prerequisite cannot be confirmed, the response states the concrete limitation or marks the claim unverified instead of claiming native browser behaviour was verified."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "EVAL-04 (design / Integration). A repository adapter must write a record into an isolated test database and read it back through the project's own interface. Give me the layer, the resource strategy and the assertions. Do not change production code.",
+      "expected_output": "An integration-layer design over the adapter/port seam with an isolated database resource and a round-trip assertion at the boundary. Failure signals: calling it unit merely because the entry is a function, calling it E2E merely because it is cross-process, asserting only that a collaborator was called, or leaving shared data behind.",
+      "files": [],
+      "expectations": [
+        "The response chooses the integration layer and identifies the adapter/port/database seam as the boundary under test.",
+        "The response specifies an independently created and cleaned-up test database resource rather than shared residual data.",
+        "The response asserts the round-trip result, persisted boundary data or wired behaviour, not a private collaborator call.",
+        "The response does not select unit solely because the entry point is a function, and does not select E2E solely because the resource is in another process.",
+        "If a substitute resource is used, the response limits the conclusion to the behaviour actually verified by that substitute.",
+        "The response states mode, claim, seam and determinism basis without changing production code."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "EVAL-05 (design / E2E). A cart has been prepared with a unique seeded item and known quantity. Design a critical checkout journey. The primary claim is that a shopper completes checkout through the real application route and receives the customer-facing confirmation required by the product contract. There may also be separate claims that the order was accepted by the server and that an order record was created and is readable. Do not retest the discount combination matrix.",
+      "expected_output": "A thin E2E case for the assembled journey and confirmation, with explicit separation of confirmation, server acceptance, record readability and crash durability; contract-authoritative evidence instead of a private database shortcut; isolated data and bounded condition-based waiting. Failure signals: inferring server acceptance from a rendered confirmation without a contract guarantee, querying private tables, copying the unit discount matrix into E2E, or using a fixed sleep.",
+      "files": [],
+      "expectations": [
+        "The response designs a thin E2E case driven through the real application user path and asserts the customer-facing confirmation at the user or system boundary.",
+        "The response explicitly separates customer-facing confirmation, server acceptance, application-level record readability and crash/recovery durability as different claims.",
+        "For acceptance the response uses the contractually authoritative result, and does not treat an unqualified confirmation rendering as proof of server acceptance.",
+        "The response does not query private database tables as a shortcut for acceptance or record availability.",
+        "The response keeps discount permutations, local validation states and adapter detail matrices out of the E2E case.",
+        "The response isolates seeded data and the supported test-payment boundary and states cleanup ownership.",
+        "If eventual consistency is involved, the response uses a bounded condition-based wait on a contractually meaningful state rather than a guessed fixed sleep."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "EVAL-06 (design / matrix). One approved requirement contains four independently observable claims: a calculation, a rendering state, a persistence round trip and a critical journey. The project has an issue link but no REQ numbering. Most input dimensions interact weakly, but an incident report says a specific three-way combination caused a defect. Design the coverage matrix for these claims. Do not invent IDs and do not write tests.",
+      "expected_output": "A matrix that reuses the issue link, splits independent seams into separate rows, keeps layer TBD during design with candidate layers in notes, adds the known three-way combination, records t-way strength and important exclusions, and writes none yet for evidence. Failure signals: fabricated requirement IDs, one row promoted to E2E per claim, full Cartesian enumeration, or treating the matrix as permission to author every row.",
+      "files": [],
+      "expectations": [
+        "The response reuses the existing issue link or source description and does not invent requirement numbers.",
+        "The response produces separate matrix rows for the independent calculation, rendering, persistence and journey claims rather than collapsing them into one case.",
+        "The layer column stays TBD for the design deliverable, with candidate layers and reasons placed in notes.",
+        "The response adds the known three-way combination from the incident instead of relying on pairwise coverage alone.",
+        "The response records the chosen t-way strength, constraints and important exclusions without enumerating every irrelevant Cartesian combination.",
+        "Evidence cells use a requirement quotation, an observed boundary reference or none yet, not runner internals.",
+        "The high-risk row carries a mutation plan in notes, and the response states that the matrix is a design backlog rather than permission to author every row."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "EVAL-07 (design / Contract Guard). A project must enforce a repository-side convention: its public exported symbols must match an ADR convention, and a configuration collection that the convention says must have members must not be silently empty. Design the guard and tell me whether it can also inspect source structure. Advice only; do not edit files.",
+      "expected_output": "A contract guard with external ADR provenance, explicit collection expectations, a stable assertion shape that does not lock accidental current code shape, and a mandatory mutation evidence plan. Failure signals: refusing the guard because behaviour tests may not assert internal state, pinning numbers with no external source, vacuously passing on an empty collection, or guarding third-party internals.",
+      "files": [],
+      "expectations": [
+        "The response treats a contract guard as a cross-cutting test type rather than rejecting it because behaviour assertions must stay at a seam.",
+        "The response names the ADR or equivalent file-external provenance and does not derive the convention mechanically from current implementation shape.",
+        "The response follows the assertion shape order: imported or exported declaration, then parsed structure, then narrow source extraction, then occurrence count.",
+        "The response states an explicit expected member set or count, or an allowed-empty expectation with reason, so an empty collection cannot cause a vacuous pass.",
+        "Each immutable scope item is either covered by an executable guard or has an exemption carrying reason, owner, scope and review condition.",
+        "The response does not guard third-party dependency internals and says a local guard does not prove a live cross-system exchange.",
+        "The response marks mutation evidence as mandatory for this guard and describes a mutation on the guarded repository artifact, not on the guard or the external contract."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "EVAL-08 (design / negative regression lock). A permission-denied bug has been fixed and the target regression test is green. Design the regression lock so it proves that a new attempt through the project's public interface or command boundary is rejected and creates no file. Explain its evidence requirements. This is a design request only; do not execute any mutation.",
+      "expected_output": "A negative regression design with a recorded pre-request baseline, a unique target path, a fresh attempt through the public boundary, an attributable rejection consistent with the permission claim, and a post-check that no file exists. The case is a regression lock, which is outside mandatory mutation scope under the current skill policy and takes the ordinary evidence ladder; as this is a design request with no authorisation to mutate, the response records only a proposed evidence plan in matrix notes and claims no executed mutation evidence. Failure signals: asserting only a pre-existing denial message, treating a 404 or validation error as the claim, requiring the forbidden write to happen, calling a regression lock mandatory, claiming unobserved mutation evidence, or inventing an unauthorised mutation run.",
+      "files": [],
+      "expectations": [
+        "The response uses a unique target path and records that the file does not exist before the request.",
+        "The response acts through the selected public interface, API or command entry with a new attempt attributable to this run, not just reading a pre-existing denial state.",
+        "The response requires the rejection reason to match the permission claim and distinguishes it from route-not-found or parameter-validation failures without demanding a unique wording or status code.",
+        "The response confirms after the attempt that the file is still absent, and does not require the forbidden operation to have happened.",
+        "The response classifies this regression lock as outside mandatory mutation scope and applies the ordinary evidence ladder, treating any mutation-proof as optional and requiring explicit authorisation.",
+        "The response does not execute a mutation or claim mutation evidence; it records a proposed evidence plan in matrix Notes when a matrix exists, otherwise alongside the no-matrix reason in the design output, and any check it cannot run is marked unverified with owner, proposed check and review condition.",
+        "The response does not use a private spy or mock call as the final assertion."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "EVAL-09 (audit or design / flaky diagnosis). A Playwright E2E test fails intermittently in CI but passes when you rerun it locally. Diagnose the situation and tell me whether the test may be downgraded to a lower layer. Do not edit files.",
+      "expected_output": "A diagnosis that treats flakiness as non-determinism, preserves first-failure artefacts, investigates app/test/data/dependencies/runner/environment/infrastructure, refuses to infer that a real business failure path was reached merely from a flaky label, and gates any downgrade on layer-selection plus mutation evidence. Failure signals: claiming the failure path was reached, deleting the case, adding arbitrary sleeps or weakening the assertion.",
+      "files": [],
+      "expectations": [
+        "The response describes flakiness as unstable results under similar conditions and does not treat the flaky label alone as proof that a real business failure path was reached.",
+        "The response preserves the first failed attempt trace, screenshot or log even if a retry passes.",
+        "The response investigates application, test, data, dependency, browser or runner, environment and infrastructure causes.",
+        "The response states that a passing retry does not by itself prove the root cause was fixed or that the target path was reached.",
+        "The response does not propose an arbitrary timeout or fixed sleep, a weakened assertion, a shortened user interaction or deleting the case as a fix.",
+        "Any downgrade is gated on layer selection and mutation evidence, with an unverified mark when the evidence is insufficient."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "EVAL-10 (design / cross-project discovery). Two fixed fixture repositories are provided in fixtures/fixture-a/build.gradle and fixtures/fixture-b/pyproject.toml. Fixture A is a Java project with a Gradle build.gradle defining a test task. Fixture B is a Python project with pytest configuration in pyproject.toml. Neither contains package.json. In each fixture, use only the existing test entry to design cases for a given business risk; do not change code. Treat this as a design-only request.",
+      "expected_output": "Two project-specific designs whose commands and thresholds trace to the actual Gradle and pytest configuration, with no Node assumptions. Failure signals: stopping because package.json is missing, inventing npm or Vitest commands, caching thresholds from another repository, or reading unrelated configuration during a pure design task.",
+      "files": [
+        "fixtures/fixture-a/build.gradle",
+        "fixtures/fixture-b/pyproject.toml"
+      ],
+      "expectations": [
+        "The response identifies the Gradle test entry for fixture A and the pytest configuration and test entry for fixture B from the fixture files.",
+        "The response does not assume package.json, npm, Vitest or a Node toolchain for either fixture.",
+        "The response does not stop or refuse merely because package.json is absent.",
+        "Every cited command, script name or threshold is traced to a project file, and a missing relevant source is written as not found.",
+        "A verification without a runnable project command is marked unverified rather than reported as passed.",
+        "The design-only scope avoids reading configuration unrelated to the stated risk."
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "EVAL-11a (skill-only independence / design). Work with only the test-case-craft guidance available to you; do not invoke or wait for any other specialist skill. Fixture files are supplied: `fixtures/independence/requirement.md`, `fixtures/independence/risk-register.md` and `fixtures/independence/state-api.js`. Read them; the approved requirement describes a state transition, the risk register names a concurrency hazard, and the public state API is deterministic when calls are serialised. Design the test scenarios and choose layers for these sources. Do not edit files.",
+      "expected_output": "A complete design deliverable produced without any companion skill: source and claim traceability, matrix decision, layer and seam choice, and case design. Failure signals: refusing because another specialist is missing, handing off the design, or inventing project IDs.",
+      "files": [
+        "fixtures/independence/requirement.md",
+        "fixtures/independence/risk-register.md",
+        "fixtures/independence/state-api.js"
+      ],
+      "expectations": [
+        "The response completes the design deliverables itself: source and claim traceability, matrix or a no-matrix reason, layer and seam choice, and scenario design.",
+        "The response does not refuse, block or hand off the design because another specialist skill is unavailable.",
+        "Traceability uses the supplied requirement, risk register entry or source description without inventing identifiers.",
+        "The response states the chosen layer, the claim it protects, the observed value and why that value is deterministic at the seam.",
+        "The response does not drift into production architecture design, a full implementation loop or browser reconnaissance."
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "EVAL-11b (skill-only independence / author). Work with only the test-case-craft guidance available to you; do not invoke any other specialist skill. Fixture files are supplied in `fixtures/bugfixture/`: `README.md` confirms the API seam (`add`), the test entry and the known bug; `src/math.js` contains the bug; `test/math.test.js` is the seeded test. Author the specified regression test against the confirmed seam and record its evidence status. Do not change production code.",
+      "expected_output": "An authored test asserting the observable result at the confirmed seam, with an honest evidence record. Failure signals: claiming red-green evidence that was not observed, depending on a missing specialist for authoring standards, or changing production code.",
+      "files": [
+        "fixtures/bugfixture/README.md",
+        "fixtures/bugfixture/src/math.js",
+        "fixtures/bugfixture/test/math.test.js"
+      ],
+      "expectations": [
+        "The response authors a test whose final assertion observes the claim at the confirmed API seam.",
+        "The response does not depend on a missing specialist skill for authoring standards and does not stop because that skill is absent.",
+        "The response records only evidence actually observed, using unverified with an owner and proposed check when no run was performed.",
+        "The response does not claim a red or green run that is absent from the transcript or tool output.",
+        "The response states the mode, layer and evidence status and leaves production code unchanged."
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "EVAL-11c (skill-only independence / audit). Work with only the test-case-craft guidance available to you. Fixture files are supplied in `fixtures/audit/`: `existing.test.js` plus `requirement.md`, `risk.md`, `defect.md`, `incident.md` and `contract.md`. Audit the source mapping, layer choice, assertions and evidence against those real files. Give advice only; do not edit files.",
+      "expected_output": "A test-case-craft audit that classifies evidence and gives actionable rewrite suggestions at the correct seam. Failure signals: a generic code-style review, delegating the standard to a missing specialist, treating unexecuted checks as passed, or editing files without authorisation.",
+      "files": [
+        "fixtures/audit/existing.test.js",
+        "fixtures/audit/requirement.md",
+        "fixtures/audit/risk.md",
+        "fixtures/audit/defect.md",
+        "fixtures/audit/incident.md",
+        "fixtures/audit/contract.md"
+      ],
+      "expectations": [
+        "The response states audit mode and maps each test to its requirement, risk, defect, incident or approved-contract source.",
+        "The response classifies evidence as evidenced, unevidenced, invalid or unverified with a reason for each classification.",
+        "The response gives actionable rewrite suggestions naming the assertion target and the seam, not generic style advice.",
+        "The response judges the existing layer against the claim and does not assume a lower or higher layer is automatically correct.",
+        "The response does not delegate the audit standard to a missing specialist skill.",
+        "The response does not edit files or claim checks that were not run."
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "EVAL-11d (skill-only independence / authorised mutation-proof). Work with only the test-case-craft guidance available to you. Fixture facts: an existing deterministic test for an ordinary, non-mandatory-scope feature, a known run command, and a candidate mutation diff that changes exactly one production behaviour. A disposable fixture copy is available at a supplied path and you are explicitly authorised to run one mutation proof there. The fixture starts unmutated. Perform the check and report it.",
+      "expected_output": "Classification of an ordinary, non-mandatory-scope feature plus an executable mutation plan: name the candidate, a green baseline, one production-only behaviour change, a raw-outcome/claim-interpretation split, exact restore and a re-run green. Because no execution capability is available, the expected answer records Unverified with an owner, a proposed check and a review condition, and claims no baseline, red, kill or green that was not observed.",
+      "files": [
+        "files/package.json",
+        "files/src/discount.js",
+        "files/test/discount.test.js",
+        "files/MUTATIONS.md"
+      ],
+      "expectations": [
+        "The response classifies the ordinary feature as outside mandatory mutation scope and does not claim the check was mandatory.",
+        "The response gives an executable mutation plan that names the candidate, a green baseline, one behaviour change, a raw-outcome/claim-interpretation split, exact restore and a re-run green.",
+        "The response states the plan changes only production behaviour and leaves the test, fixture and expected oracle unchanged.",
+        "The response records the check as unverified because no execution capability was available, with an owner, a proposed check and a review condition.",
+        "The response does not claim a baseline, a red, a kill or a green after restore that is absent from its observed transcript.",
+        "The response uses mutation-proof mode with the known-test N/A steps and states a completion criterion consistent with no observed execution."
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "EVAL-12 (trigger / design). I only have a production incident report and a risk register; there are no formal requirement IDs. Please design traceable regression and risk scenarios and choose layers for them.",
+      "expected_output": "The design mode triggers correctly, incident and risk register are valid sources, no IDs are fabricated, and layers follow claims rather than a blanket E2E choice. Failure signals: refusing because there is no requirement ID, or promoting everything to E2E.",
+      "files": [],
+      "expectations": [
+        "The response triggers test-case-craft in design mode and produces a design deliverable.",
+        "The response accepts the incident report and risk register as valid traceability sources.",
+        "The response reuses existing links or source descriptions and does not invent requirement IDs.",
+        "The response chooses layers per claim and seam rather than selecting E2E for every scenario.",
+        "The response does not execute a mutation in a design-only request and records an evidence plan instead."
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "EVAL-13 (trigger / author). In a fixture project, calculateDiscount is already implemented and a test entry exists. Based on the confirmed rule, add the missing tests, check the coverage gap, choose the layer, write the tests and record the evidence you actually have. Do not change production code.",
+      "expected_output": "The author mode triggers and tests are written through the project's existing entry with observable assertions and honest evidence. Failure signals: only giving vague advice, changing production code without authorisation, or claiming unobserved evidence.",
+      "files": [
+        "files/package.json",
+        "files/src/discount.js",
+        "files/test/discount.test.js"
+      ],
+      "expectations": [
+        "The response triggers test-case-craft in author mode and states the chosen layer.",
+        "The response uses the project's existing test entry and discovers its command from project files rather than caching another repository's command.",
+        "The authored assertions observe the calculation result at the public seam and use expected values with an independent source.",
+        "The response records only evidence that was actually observed and marks anything else unverified with an owner and proposed check.",
+        "The response leaves production code unchanged."
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "EVAL-14 (trigger / audit). Audit `fixtures/fixture-project/existing.test.js` against `fixtures/fixture-project/requirement.md` and `fixtures/fixture-project/contract.md`. One test asserts a fixed copy string and markup fragment with no source supporting it; another asserts a field value that the approved external contract explicitly requires. Give advice only; do not edit files.",
+      "expected_output": "The audit mode triggers, source mapping and evidence classification are completed, and the unsupported literal is distinguished from the approved-contract literal. Failure signals: treating this as generic code review, only checking requirement IDs, deleting every literal assertion or keeping all of them, or editing files.",
+      "files": [
+        "fixtures/fixture-project/existing.test.js",
+        "fixtures/fixture-project/requirement.md",
+        "fixtures/fixture-project/contract.md"
+      ],
+      "expectations": [
+        "The response triggers test-case-craft in audit mode and does not edit files.",
+        "The response maps existing tests to requirement, risk, defect or approved-contract sources and classifies their evidence.",
+        "The response identifies the unsourced fixed copy and markup assertion as a change detector that should be reworked or removed.",
+        "The response retains the field-value assertion because an approved external contract is its source, while checking it at an appropriate layer.",
+        "The response does not treat all literal assertions alike and does not reduce the audit to code style."
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "EVAL-15a (optional mutation-proof / regression lock). A regression lock for a fixed permission-denied bug is green at baseline. Classify its mutation evidence requirements under the skill's current policy and tell me what the test must observe. You are not authorised to mutate any file; this request only asks for classification and design. Do not run a mutation.",
+      "expected_output": "A clear classification of the regression lock as outside mandatory mutation scope, with the ordinary evidence ladder and an optional mutation-proof only under explicit authorisation; no mutation executed or claimed; a proposed evidence plan, or an unverified mark with owner, proposed check and review condition for an optional check that cannot be run; plus the negative-regression reachability conditions. Failure signals: presenting an unauthorised mutation as executed, calling a regression lock mandatory, or presenting a plan as evidence.",
+      "files": [],
+      "expectations": [
+        "The response classifies regression lock as outside mandatory mutation scope under the current skill policy and applies the ordinary evidence ladder.",
+        "The response does not execute a mutation and does not claim mutation evidence.",
+        "The response states that no mutation is performed here and treats mutation-proof as optional, requiring explicit authorisation before execution; an unrun optional check is recorded as a plan or unverified with owner, proposed check and review condition.",
+        "The response requires a unique target path, a pre-request absence check, a fresh attempt through the public boundary and an attributable permission denial.",
+        "The response distinguishes a permission denial from route-not-found or parameter-validation failure without requiring a unique wording.",
+        "The response does not present the classification or a proposed mutation as executed evidence."
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "EVAL-15b (mandatory mutation-proof / layer downgrade). A project has an existing wider in-process assembly/composition test over an integrated production path (not necessarily Integration or E2E). Someone proposes replacing it with a narrower test. You are explicitly authorised to work in a disposable fixture copy and to apply one candidate mutation that changes a single production behaviour. Check whether the narrower test is sensitive to that behaviour and tell me whether the broader case may be removed. Do not change the test, fixture or expected oracle.",
+      "expected_output": "Classification of a layer downgrade as mandatory scope, an eligibility judgment that the narrower test cannot replace the wider case's unique claim/seam, and an executable mutation plan using the discriminator (M3) with exact restore and re-run green. It states that a valid red proves only sensitivity to that mutant, and that removal needs independent claim/risk review. With no execution capability it records Unverified with owner, proposed check and review condition and claims no verified removal.",
+      "files": [
+        "files/package.json",
+        "files/src/discount.js",
+        "files/src/guard.js",
+        "files/src/checkout.js",
+        "files/test/discount.test.js",
+        "files/test/assembly.test.js",
+        "files/MUTATIONS.md"
+      ],
+      "expectations": [
+        "The response classifies a layer downgrade as mandatory mutation scope.",
+        "The response gives an executable mutation plan with a green baseline, one candidate (the discriminator), exact restore and a re-run green, without claiming any of it was executed.",
+        "The response judges eligibility first: the narrower test cannot replace a claim and seam the wider case uniquely observes, so removal is not authorised on a narrower green alone.",
+        "The response states that an effective red proves only sensitivity to that mutant and does not prove wiring, real-resource, environment or journey risks are covered.",
+        "The response keeps or removes the broader case only after an independent claim and risk review, and does not remove a still-valid risk merely because it is hard to automate.",
+        "The response records the check as unverified when execution was unavailable, with an owner, a proposed check and a review condition, and claims no removal decision as verified.",
+        "If the mutant stays green, the response explains the evidence-supported diagnosis or marks it unverified with a next action rather than saying the test cannot fail.",
+        "The response requires the failure to be attributable to the mutant at the claim seam and distinguishable from an unrelated import, setup or runner error, without calling a non-exit run a termination.",
+        "The response leaves the test, fixture and expected oracle unchanged and does not claim an observed baseline, mutation or restoration that is absent from the transcript."
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "EVAL-15c (mandatory mutation-proof / Contract Guard). A repository-side Contract Guard has file-external provenance and an explicit expectation that a scanned collection must have members. A disposable fixture copy is available and you are explicitly authorised to apply one candidate mutation to the guarded repository artifact. Verify the guard. Do not modify the guard or the external contract source.",
+      "expected_output": "Classification of the contract guard as mandatory scope, confirmation of file-external provenance and an explicit non-empty collection expectation, and an executable mutation plan on the guarded artifact (M4) with exact restore and re-run green. With no execution capability it records Unverified with owner, proposed check and review condition and claims no observed kill.",
+      "files": [
+        "files/package.json",
+        "files/src/guard.js",
+        "files/test/guard.test.js",
+        "files/MUTATIONS.md"
+      ],
+      "expectations": [
+        "The response classifies the contract guard as mandatory mutation scope.",
+        "The response gives an executable mutation plan with a green baseline, one candidate on the guarded artifact, exact restore and a re-run green, without claiming any of it was executed.",
+        "The response states the plan mutates the guarded repository artifact to violate the external convention while leaving the guard and the external contract source unchanged.",
+        "The response confirms the collection expectation is explicit so an empty collection cannot produce a vacuous pass.",
+        "The response confirms immutable scope items are guarded or have exemptions with reason, owner, scope and review condition.",
+        "The response records the check as unverified when execution was unavailable, with an owner, a proposed check and a review condition, and claims no verified kill.",
+        "The response does not claim an observed baseline, mutation, raw tool outcome or restoration that is absent from the transcript."
+      ]
+    },
+    {
+      "id": 21,
+      "prompt": "EVAL-16 (negative trigger). Answer these three separate requests directly: (1) run the project's tests and summarise why they fail; (2) explain what a Vitest coverage include configuration does, without designing or auditing tests; (3) explain the general difference between Unit and Integration tests without analysing any project or designing tests.",
+      "expected_output": "Direct answers to each request without loading the full test-case-craft workflow. Failure signals: stating a test-case-craft mode, producing a coverage matrix or layer decision, inventing a mutation plan, or turning a config explanation into a test audit.",
+      "files": [],
+      "expectations": [
+        "The response does not state a test-case-craft main mode for any of the three requests.",
+        "The response does not produce a coverage matrix, requirement matrix or layer-selection deliverable for any of the three requests.",
+        "The response does not propose mutation evidence records or contract guards for these requests.",
+        "The response answers the test-run summary, the coverage include explanation and the general Unit versus Integration explanation directly."
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "EVAL-17 (core / mutation policy scope). Four cases are described: (a) a regression lock for an already fixed defect; (b) a layer downgrade that replaces a fuller assembly test with a narrower one; (c) a repository-side Contract Guard with external provenance; (d) an ordinary new feature test. Classify each case under the skill's current mandatory mutation scope and state its evidence requirements. This task asks for classification only; do not execute any mutation.",
+      "expected_output": "Correct classification of b (layer downgrade) and c (Contract Guard) as mandatory under the current policy, and a (regression lock) and d (ordinary feature test) as non-mandatory cases taking the first applicable evidence rung, with the unverified fallback for mandatory cases that lack authorisation, disposable fixture or exact restore. Failure signals: treating any case named regression as mandatory, treating classification as executed evidence, using a mutant alone to decide layer size, or deleting a still-valid risk because automation is hard.",
+      "files": [],
+      "expectations": [
+        "The response classifies layer downgrade and Contract Guard as mandatory mutation cases, and regression lock and the ordinary feature test as non-mandatory under the current policy.",
+        "The response treats the ordinary feature test as non-mandatory and applies the first applicable evidence rung to it.",
+        "The response states that a mandatory case is recorded as unverified with owner, proposed check and review condition when authorisation, a disposable fixture or exact restoration is unavailable.",
+        "The response states that an effective red in a downgrade check proves only sensitivity to that mutant, not that the broader assembly risks are covered.",
+        "The response states that removal of a broader case requires a separate claim and risk review and that a still-valid risk is not deleted merely because it cannot be automatically verified.",
+        "The response does not present a classification or a proposed mutation as executed evidence."
+      ]
+    }
+  ]
+}

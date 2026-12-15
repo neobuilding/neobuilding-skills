@@ -52,8 +52,15 @@ skills.sh 基于 GitHub 收录，没有单独的提交表单。
 - **第三方目录**：部分社区目录接受邮件提交仓库链接（例如独立站点 `workbuddyskill.com` 的 `submit@workbuddyskill.com`，并非官方市场），提交前请核对当前地址。
 - **企业分发**：管理员可在「企业控制台 > AI 资源管理 > 技能管理」上传技能；企业上传的技能需通过安全扫描和策略配置后生效。
 
+## 4. 验收用例
+
+每个技能的验收用例位于 `evals/<skill-name>/evals.json`，在 `skills/<name>/` 之外。维护用的评估数据、判定标准和 fixture 都应放在技能目录之外：`npx skills add`（vercel-labs/skills v1.9.0）会递归复制被发现技能目录中的全部文件，仅排除 `metadata.json`、`.git`、`__pycache__` 和 `__pypackages__`。`--skill` 只选择安装哪些技能，不筛选技能内部文件。
+
+`skill-creator` 默认查找 `<skill>/evals/evals.json`。在本仓库使用时，请显式传入具体的用例路径，例如 `evals/test-case-craft/evals.json`。按 skill-creator 的标准做法，运行 `with_skill/` 与所需的 baseline：常驻 baseline 是 `without_skill/`，改动前验证时再快照旧版为 `old_skill/`（不随提交分发）。它们使用相同 prompt 和文件、同一套 expectations 评分，并在 `benchmark.json` 中汇总。各运行应读取脱敏清单（只含 id/prompt/files），而不是含评分标准的 `evals.json`，避免无 Skill baseline 看到策略提示。本套件有两份清单：`eval-prompts.json` 是已记录那一轮使用的版本，每条 prompt 开头带 `(mode / layer / scope)` 标签；`eval-prompts-clean.json` 是相同 22 个 id/files、但去掉该标签的版本。新一轮重跑应使用 `eval-prompts-clean.json`，避免标签把答案递给无 Skill 轨。结果位于 `evals/<skill-name>-workspace/iteration-N/`，fixture 位于 `evals/<skill-name>/files/` 与 `evals/<skill-name>/fixtures/`。`iteration-N/` 下的运行产物与原始变异输出被 gitignore；当前保留的记录是 `evals/<skill-name>-workspace/summary.md`。这些是维护者产物，不是随仓库分发的测试运行器。
+
 ## 发布前检查
 
 - 每个 `SKILL.md` 的 `name` 必须与所在目录名一致。
 - 确认 `npx skills add neobuilding/neobuilding-skills --list` 列出全部预期技能。
+- 验收用例与 fixture 不得放入 `skills/<name>/`；原因见第 4 节。
 - 在测试项目里真实安装一次后提交 `skills-lock.json`。

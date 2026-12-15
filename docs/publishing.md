@@ -52,8 +52,15 @@ The repository already carries `.codebuddy-plugin/plugin.json`; skills are disco
 - **Third-party directories**: some community catalogs accept a repository link by email (for example `submit@workbuddyskill.com`, run by an independent site, not the official marketplace). Verify the current address before submitting.
 - **Enterprise distribution**: administrators can upload skills in **Console > AI resource management > Skill management**; enterprise-uploaded skills require a security scan and policy configuration before they take effect.
 
+## 4. Evaluation cases
+
+Skill acceptance cases live at `evals/<skill-name>/evals.json`, outside `skills/<name>/`. Keep maintainer-only eval data, rubrics and fixtures outside skill directories: `npx skills add` (vercel-labs/skills v1.9.0) recursively copies every file inside a discovered skill directory, and its only exclusions are `metadata.json`, `.git`, `__pycache__` and `__pypackages__`. The `--skill` flag selects which skills to install, not which files inside them.
+
+`skill-creator` defaults to `<skill>/evals/evals.json`. When it is used on this repository, pass a concrete suite path explicitly, for example `evals/test-case-craft/evals.json`. Following skill-creator's standard practice, run `with_skill/` with the baseline(s) it needs: the standing baseline is `without_skill/`; when validating a change, snapshot the pre-change version as `old_skill/` (not shipped in the commit). They use the same prompts, files and expectations, and are aggregated in `benchmark.json`. Each run should read a de-labelled manifest (id/prompt/files only), not `evals.json`, which carries the grading criteria, so the no-skill baseline cannot see policy hints. This suite has two manifests: `eval-prompts.json` is the version used by the recorded run, each prompt prefixed with a `(mode / layer / scope)` label; `eval-prompts-clean.json` is the same 22 ids/files with that label stripped. Use `eval-prompts-clean.json` for new reruns so the label does not hand the no-skill baseline the answer. Results live in `evals/<skill-name>-workspace/iteration-N/`; fixtures live in `evals/<skill-name>/files/` and `evals/<skill-name>/fixtures/`. Generated run artifacts under `iteration-N/` and raw mutation outputs are gitignored (the current benchmark/reviewer may be whitelisted); the current kept record is `evals/<skill-name>-workspace/summary.md`. These are maintainer artifacts, not a bundled test runner.
+
 ## Before any release
 
 - Keep the `name` in each `SKILL.md` identical to its directory name.
 - Confirm `npx skills add neobuilding/neobuilding-skills --list` shows every intended skill.
+- Keep eval cases and fixtures outside `skills/<name>/`; see section 4.
 - Commit `skills-lock.json` from a test project after a real install.
